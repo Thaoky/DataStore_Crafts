@@ -399,7 +399,9 @@ local function ScanRecipeCategories(profession, professionIndex)
 		
 	end
 	
-	if cumulatedMaxRank > 0 then
+	-- Forever's categories carry no skill line levels, so this would save a rank of 0.
+	-- The rank saved by ScanProfessionInfo (GetProfessionInfo) is correct there, keep it.
+	if not isForever and cumulatedMaxRank > 0 then
 		SetProfessionRank(professionIndex, cumulatedRank, cumulatedMaxRank)
 	end
 end
