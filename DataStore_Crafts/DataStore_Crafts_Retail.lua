@@ -399,7 +399,11 @@ local function ScanRecipeCategories(profession, professionIndex)
 		
 	end
 	
-	SetProfessionRank(professionIndex, cumulatedRank, cumulatedMaxRank)
+	-- Forever's categories carry no skill line levels, so this would save a rank of 0.
+	-- The rank saved by ScanProfessionInfo (GetProfessionInfo) is correct there, keep it.
+	if not isForever and cumulatedMaxRank > 0 then
+		SetProfessionRank(professionIndex, cumulatedRank, cumulatedMaxRank)
+	end
 end
 
 local function ScanRecipes_Retail()
@@ -808,10 +812,15 @@ local function _GetRecipeCategoryInfo(profession, index)
 	end
 
 	local info = profession.CategoryInfo[index]
+	local categoryID = bit64:RightShift(info, 20)
+	
+	-- Forever's categories carry no skill line levels : no rank at all, rather than 0 / 0
+	if isForever then
+		return categoryID, GetCategoryName(categoryID)
+	end
 	
 	local rank = bit64:GetBits(info, 0, 10)
 	local maxRank = bit64:GetBits(info, 10, 10)
-	local categoryID = bit64:RightShift(info, 20)
 	
 	return categoryID, GetCategoryName(categoryID), rank, maxRank
 end
